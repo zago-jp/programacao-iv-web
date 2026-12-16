@@ -23,6 +23,15 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('valida, persiste e impede email repetido', async () => {
+    const http = request(app.getHttpServer());
+    const pessoa = { nome: 'Teste', email: 'aluno@example.org' };
+    await http.post('/cadastros').send({ nome: ' ', email: 'x' }).expect(400);
+    await http.post('/cadastros').send(pessoa).expect(201, pessoa);
+    await http.post('/cadastros').send({ ...pessoa, email: ' ALUNO@example.org ' }).expect(409);
+    await http.get('/cadastros').expect(200, [pessoa]);
+  });
+
   afterEach(async () => {
     await app.close();
   });

@@ -3,8 +3,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PessoaModule } from './pessoa/pessoa.module';
 
+import { CadastroModule } from './cadastro.module';
+
 @Module({
-  imports: [PessoaModule],
+  imports: [PessoaModule, CadastroModule],
   controllers: [AppController],
   providers: [AppService],
 })

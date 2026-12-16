@@ -32,3 +32,9 @@ O serviço usa respostas de exemplo para demonstrar o mapeamento de rotas. O [sc
 ## Testes da API Pessoa
 
 Na pasta `Aula_6_7/projeto-pessoa`, depois de `npm ci`, use `npm test -- --runInBand` para os testes unitários ou `npm run test:e2e -- --runInBand` para o [teste HTTP da rota raiz](Aula_6_7/projeto-pessoa/test/app.e2e-spec.ts). Os testes de [PessoaController](Aula_6_7/projeto-pessoa/src/pessoa/pessoa.controller.spec.ts) e [PessoaService](Aula_6_7/projeto-pessoa/src/pessoa/pessoa.service.spec.ts) verificam se o Nest consegue instanciar esses componentes.
+
+## Extensão posterior à disciplina
+
+O módulo Cadastro em Aula_6_7 mantém as rotas didáticas de /pessoa. Com Node 24 e a API iniciada, envie um POST para /cadastros com `{"nome":"Teste","email":"teste@example.org"}`. GET /cadastros lista os registros ordenados por email. O nome deve ter entre 1 e 100 caracteres. Dados inválidos geram 400 e email duplicado gera 409. SQLite grava em cadastros.sqlite no diretório de execução. Os testes HTTP usam memória.
+
+Use apenas dados fictícios no laboratório local. A listagem é aberta e síncrona. O projeto independente em gregorio/projeto exige ADMIN_PASSWORD no ambiente antes de iniciar. Preserve os créditos das atividades originais.

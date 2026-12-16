@@ -25,3 +25,53 @@ jobs:
             sleep 2
           done
           grep -Fq 'This action returns all pessoa' "$RUNNER_TEMP/pessoa"
+  auditoria_npm:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        escopo: [production, completo]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: Aula_6_7/projeto-pessoa
+        run: |
+          if [ "${{ matrix.escopo }}" = production ]; then npm audit --omit=dev; else npm audit; fi
+  jogos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: gregorio/projeto
+        run: |
+          node --check server.js
+          npm audit --omit=dev
+  atualizar_lock:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/portfolio/revisao-2026'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: Aula_6_7/projeto-pessoa
+        run: |
+          cp package-lock.json "$RUNNER_TEMP/base.json"
+          npm update --package-lock-only --ignore-scripts
+          node <<'JS'
+          const old = require(process.env.RUNNER_TEMP + '/base.json').packages;
+          const current = require('./package-lock.json').packages;
+          for (const p of new Set([...Object.keys(old), ...Object.keys(current)])) {
+            if (!p.startsWith('node_modules/') || JSON.stringify(old[p]) === JSON.stringify(current[p])) continue;
+            const pkg = current[p];
+            if (pkg && !pkg.resolved?.startsWith('https://registry.npmjs.org/')) throw Error('Registro inesperado');
+            console.log('LOCKDELTA ' + JSON.stringify([p, pkg ?? null]));
+          }
+          console.log('LOCKEND ' + Object.keys(current).length);
+          JS
