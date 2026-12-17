@@ -25,3 +25,38 @@ jobs:
             sleep 2
           done
           grep -Fq 'This action returns all pessoa' "$RUNNER_TEMP/pessoa"
+  auditoria_npm:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        escopo: [production, completo]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: Aula_6_7/projeto-pessoa
+        run: |
+          if [ "${{ matrix.escopo }}" = production ]; then npm audit --omit=dev; else npm audit; fi
+  jogos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: gregorio/projeto
+        run: |
+          node --check server.js
+          npm ci
+          tmp=$(mktemp -d)
+          cp server.js "$tmp/"
+          export NODE_PATH="$PWD/node_modules"
+          if timeout 5s env -u ADMIN_PASSWORD node "$tmp/server.js" > "$tmp/start.log" 2>&1; then exit 1; fi
+          grep -q 'Configure ADMIN_PASSWORD' "$tmp/start.log"
+          PORT=3101 ADMIN_PASSWORD=$(openssl rand -hex 20) node "$tmp/server.js" > "$tmp/run.log" 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:3101/jogos > "$tmp/lista"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3101/admin/login)" = 401
+          npm audit --omit=dev

@@ -5,7 +5,10 @@ const fs = require("fs");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "1234";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD?.trim()) {
+  throw new Error('Configure ADMIN_PASSWORD antes de iniciar o servidor.');
+}
 
 const databaseDir = path.join(__dirname, "database");
 const databasePath = path.join(databaseDir, "jogos.db");
